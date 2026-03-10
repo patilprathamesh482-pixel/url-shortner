@@ -1,0 +1,25 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: url-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: url-api
+  template:
+    metadata:
+      labels:
+        app: url-api
+    spec:
+      containers:
+        - name: api
+          image: url-shortener-api:latest
+          env:
+            - name: REDIS_HOST
+              value: redis
+            - name: REDIS_PORT
+              value: "6379"
+          ports:
+            - containerPort: 5000

@@ -1,0 +1,38 @@
+
+version: "3.8"
+services:
+  redis:
+    image: redis:7
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+  mongo1:
+    image: mongo:6
+    command: ["mongod", "--replSet", "rs0", "--shardsvr", "--port", "27018"]
+    ports:
+      - "27018:27018"
+    volumes:
+      - mongo1-data:/data/db
+  mongo2:
+    image: mongo:6
+    command: ["mongod", "--replSet", "rs0", "--shardsvr", "--port", "27019"]
+    ports:
+      - "27019:27019"
+    volumes:
+      - mongo2-data:/data/db
+  mongos:
+    image: mongo:6
+    depends_on:
+      - mongo1
+      - mongo2
+    command: ["mongos", "--configdb", "cfgReplSet/mongo-cfg:27020", "--port", "27017"]
+    ports:
+      - "27017:27017"
+  mongo-cfg:
+    image: mongo:6
+    command: ["mongod", "--configsvr", "--replSet", "cfgReplSet", "--port", "27020"]
+    ports:
+      - "27020:27020"
+volumes:
+  mongo1-data:
+  mongo2-data:
